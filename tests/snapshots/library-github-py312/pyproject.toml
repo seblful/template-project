@@ -29,6 +29,7 @@ dev = [
     "mdformat>=1.0.0,<2",
     "ty>=0.0.28,<0.1",
     "prek>=0.5.5,<0.6",
+    "import-linter>=2.17,<3",
 ]
 
 [build-system]
@@ -72,3 +73,11 @@ exclude_also = [
     "raise NotImplementedError",
     "@(abc\\.)?abstractmethod",
 ]
+
+[tool.importlinter]
+root_package = "demo_proj"
+
+[[tool.importlinter.contracts]]
+name = "Modules do not import each other in a cycle"
+type = "acyclic_siblings"
+ancestors = ["demo_proj"]

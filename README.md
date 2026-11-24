@@ -41,7 +41,7 @@ Your answers are kept in `.copier-answers.yml`. Notes for a breaking release pri
 | `python_version` | 3.11 or newer (default 3.14) |
 | `ci` | `github` (Ubuntu and Windows), `gitlab` or `none` |
 
-Every project gets an `AGENTS.md` for coding assistants and defines its checks once, in `.pre-commit-config.yaml`: lint, format, types, a secret scan and `pytest --cov`. Git hooks run them on commit and push and check commit messages; `uv run prek run --all-files --hook-stage manual` runs all of them, locally and in CI. CI adds a weekly dependency audit, a library's CI also runs the newest Python, and a GitHub project that publishes gets a release workflow for PyPI.
+Every project gets an `AGENTS.md` for coding assistants and defines its checks once, in `.pre-commit-config.yaml`: lint, format, types, import rules, a secret scan and `pytest --cov`. Git hooks run them on commit and push and check commit messages; `uv run prek run --all-files --hook-stage manual` runs all of them, locally and in CI. CI adds a weekly dependency audit, a library's CI also runs the newest Python, and a GitHub project that publishes gets a release workflow for PyPI.
 
 ## Developing the template
 

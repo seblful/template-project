@@ -213,6 +213,7 @@ _migrations:
   - {version: v1.0.0, command: *print-note}
   - {version: v1.1.0, command: *print-note}
   - {version: v1.1.1, command: *print-note}
+  - {version: v1.1.2, command: *print-note}
 
 _message_after_copy: |
   {{ project_slug }} is ready.

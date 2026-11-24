@@ -33,6 +33,12 @@ repos:
         language: system
         types: [python]
         pass_filenames: false  # ty needs the whole project, not just staged files
+      - id: import-linter
+        name: import-linter
+        entry: uv run lint-imports --no-logo
+        language: system
+        files: ^(src/|pyproject\.toml$)
+        pass_filenames: false  # contracts span the whole import graph
       - id: pytest
         name: pytest
         entry: uv run pytest --cov

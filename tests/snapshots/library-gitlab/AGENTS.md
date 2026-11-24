@@ -21,7 +21,7 @@ ______________________________________________________________________
 
 ### Checks
 
-A task is verified against every check the project has: lint, format, types, secret scan, tests with coverage. Fix what they report; never skip the hooks with `--no-verify`.
+A task is verified against every check the project has: lint, import rules, format, types, secret scan, tests with coverage. Fix what they report; never skip the hooks with `--no-verify`.
 
 ```bash
 uv run prek run --all-files --hook-stage manual

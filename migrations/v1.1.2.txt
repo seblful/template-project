@@ -1,0 +1,10 @@
+This update crossed v1.1.2, which checks how modules import each other:
+
+- A new import-linter hook fails when modules of the package import each other in a
+  cycle and, in an API, when a service.py or schemas.py imports FastAPI, Starlette,
+  the app, the CLI or a router, even indirectly. The contracts live in
+  pyproject.toml under [tool.importlinter]; to accept an import on purpose, list it
+  in its contract's ignore_imports.
+- A web app's Biome config fails on import cycles, on ui/ or lib/ importing a
+  feature, on lib/ importing ui/, on any import of a route, and on app code that
+  imports web/src/testing/. These folders are described in AGENTS.md.

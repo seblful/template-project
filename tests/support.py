@@ -120,6 +120,7 @@ REQUIRED_HOOKS = [
     "ruff check",
     "ruff format",
     "ty type check",
+    "import-linter",
     "pytest",
     "mdformat",
     "trim trailing whitespace",

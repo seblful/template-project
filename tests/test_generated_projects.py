@@ -6,6 +6,7 @@ them. Run one set with `uv run pytest -m slow -k cli-none-py311`.
 """
 
 import subprocess
+from collections.abc import Mapping
 from pathlib import Path
 
 import pytest
@@ -70,6 +71,98 @@ def test_commit_message_hook_enforces_conventional_commits(project: Project) -> 
     assert rejected.returncode != 0, rejected.stdout + rejected.stderr
     accepted = commit("chore: check the commit-msg hook")
     assert accepted.returncode == 0, accepted.stdout + accepted.stderr
+
+
+def _fails_with(
+    project: Project, planted: Mapping[str, str], command: list[str], rule: str
+) -> None:
+    """Assert `command` fails naming `rule` while `planted` files are in place.
+
+    Every planted file is restored or removed afterwards, so the project stays as
+    generated for the other tests that share it.
+    """
+    originals = {}
+    for name, content in planted.items():
+        path = project.path / name
+        originals[path] = path.read_bytes() if path.exists() else None
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+    try:
+        result = subprocess.run(
+            command,
+            cwd=project.path,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+        )
+    finally:
+        for path, original in originals.items():
+            if original is None:
+                path.unlink()
+            else:
+                path.write_bytes(original)
+    output = result.stdout + result.stderr
+    assert result.returncode != 0, output
+    assert rule in output, output
+
+
+def test_import_linter_rejects_a_cycle(project: Project) -> None:
+    """The import-linter hook fails on two modules that import each other."""
+    _fails_with(
+        project,
+        {
+            f"src/{PACKAGE}/ping.py": f"import {PACKAGE}.pong\n",
+            f"src/{PACKAGE}/pong.py": f"import {PACKAGE}.ping\n",
+        },
+        ["uv", "run", "lint-imports", "--no-logo"],
+        "Modules do not import each other in a cycle BROKEN",
+    )
+
+
+def test_import_linter_keeps_services_free_of_http(project: Project) -> None:
+    """In an API, a service that imports FastAPI fails the import-linter hook."""
+    if project.answers["project_type"] != "api":
+        pytest.skip("only an API has services")
+    service = f"src/{PACKAGE}/health/service.py"
+    original = (project.path / service).read_text(encoding="utf-8")
+    _fails_with(
+        project,
+        {service: original + "\nimport fastapi\n"},
+        ["uv", "run", "lint-imports", "--no-logo"],
+        "Services and schemas know nothing of HTTP BROKEN",
+    )
+
+
+def test_biome_rejects_cycles_and_imports_across_layers(project: Project) -> None:
+    """The web app's Biome check fails on an import cycle and on ui/ using a feature."""
+    if not project.answers.get("web", False):
+        pytest.skip("no web app in this answer set")
+    biome = ["bun", "run", "--cwd", "web", "check"]
+    _fails_with(
+        project,
+        {
+            "web/src/lib/ping.ts": (
+                'import { pong } from "./pong";\n\nexport const ping = () => pong;\n'
+            ),
+            "web/src/lib/pong.ts": (
+                'import { ping } from "./ping";\n\nexport const pong = () => ping;\n'
+            ),
+        },
+        biome,
+        "noImportCycles",
+    )
+    _fails_with(
+        project,
+        {
+            "web/src/ui/Probe.ts": (
+                'import { healthQuery } from "../features/health/queries";\n\n'
+                "export const probe = healthQuery;\n"
+            ),
+        },
+        biome,
+        "noRestrictedImports",
+    )
 
 
 def test_copy_into_an_existing_repo_commits_nothing(tmp_path: Path) -> None:

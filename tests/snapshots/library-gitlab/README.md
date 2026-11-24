@@ -28,6 +28,6 @@ Use `logging.getLogger(__name__)` and leave handlers and levels to the applicati
 uv run prek run --all-files --hook-stage manual   # every check, as CI runs it
 ```
 
-Commits run lint, formatting and types, and check that the message is a [Conventional Commit](https://www.conventionalcommits.org/); pushes run the tests.
+Commits run lint, import rules, formatting and types, and check that the message is a [Conventional Commit](https://www.conventionalcommits.org/); pushes run the tests.
 
 For the weekly dependency audit, add a pipeline schedule in GitLab with `SCHEDULED_AUDIT` set to `1`.

@@ -16,7 +16,10 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "preset": "recommended"
+      "preset": "recommended",
+      "suspicious": {
+        "noImportCycles": "error"
+      }
     }
   },
   "javascript": {
@@ -31,5 +34,111 @@
         "organizeImports": "on"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["src/ui/**", "!**/*.test.*"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**/features/**", "features/**"],
+                    "message": "ui/ and lib/ are shared by features, so they must not depend on one."
+                  },
+                  {
+                    "group": ["**/routes/**", "routes/**"],
+                    "message": "Routes only arrange features; nothing imports a route."
+                  },
+                  {
+                    "group": ["**/testing/**", "testing/**"],
+                    "message": "Test helpers must not ship in the app bundle."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/lib/**", "!**/*.test.*"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**/features/**", "features/**"],
+                    "message": "ui/ and lib/ are shared by features, so they must not depend on one."
+                  },
+                  {
+                    "group": ["**/ui/**", "ui/**"],
+                    "message": "lib/ holds non-component code; move what both need into lib/."
+                  },
+                  {
+                    "group": ["**/routes/**", "routes/**"],
+                    "message": "Routes only arrange features; nothing imports a route."
+                  },
+                  {
+                    "group": ["**/testing/**", "testing/**"],
+                    "message": "Test helpers must not ship in the app bundle."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/features/**", "!**/*.test.*"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**/routes/**", "routes/**"],
+                    "message": "Routes only arrange features; nothing imports a route."
+                  },
+                  {
+                    "group": ["**/testing/**", "testing/**"],
+                    "message": "Test helpers must not ship in the app bundle."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/routes/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**/testing/**", "testing/**"],
+                    "message": "Test helpers must not ship in the app bundle."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

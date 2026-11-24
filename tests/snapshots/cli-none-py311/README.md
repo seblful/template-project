@@ -51,7 +51,7 @@ Logs go to stderr as text, or as JSON with `DEMO_PROJ_LOGGING__FORMAT=json`. `DE
 uv run prek run --all-files --hook-stage manual   # every check
 ```
 
-Commits run lint, formatting and types, and check that the message is a [Conventional Commit](https://www.conventionalcommits.org/); pushes run the tests.
+Commits run lint, import rules, formatting and types, and check that the message is a [Conventional Commit](https://www.conventionalcommits.org/); pushes run the tests.
 
 ## License
 
