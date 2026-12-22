@@ -8,7 +8,7 @@ dependencies = []
 
 [dependency-groups]
 dev = [
-    "copier>=9.19.1,<10",  # the floor copier.yml's _min_copier_version sets
+    "copier>=9.19.1,<10",
     "pytest>=9.2.0,<10",
     "actionlint-py>=1.7.0,<2",
     "ruff>=0.17.6,<0.18",
