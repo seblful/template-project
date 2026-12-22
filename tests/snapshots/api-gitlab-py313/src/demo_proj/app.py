@@ -1,5 +1,7 @@
 """The FastAPI application."""
 
+from pathlib import Path
+
 from fastapi import APIRouter, FastAPI
 from fastapi.routing import APIRoute
 
@@ -18,11 +20,14 @@ def _operation_id(route: APIRoute) -> str:
     return route.name
 
 
-def create_app() -> FastAPI:
+def create_app(*, web_dist: Path | None = None) -> FastAPI:
     """Build the application, with every route under `/api`.
 
     A factory rather than a module-level app, so each test and each CLI command gets
     a fresh instance instead of sharing state through an import.
+
+    Args:
+        web_dist: Folder of a built web app to serve at `/`; None serves the API alone.
     """
     api = APIRouter(prefix="/api")
     api.include_router(health_router)
@@ -37,6 +42,10 @@ def create_app() -> FastAPI:
         generate_unique_id_function=_operation_id,
     )
     app.include_router(api)
+    if web_dist is not None:
+        # The app's own router owns its pages, so each of them is index.html. Only a
+        # request for HTML gets it: a missing asset or a mistyped API call is a 404.
+        app.frontend("/", directory=web_dist, fallback="index.html")
     return app
 
 
@@ -47,5 +56,6 @@ def create_serving_app() -> FastAPI:
     fresh child process, which inherits the environment but not the parent's logging
     setup, so it is redone here.
     """
-    setup_logging(Settings().logging)
-    return create_app()
+    settings = Settings()
+    setup_logging(settings.logging)
+    return create_app(web_dist=settings.web_dist)

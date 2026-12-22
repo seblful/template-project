@@ -12,12 +12,13 @@ ______________________________________________________________________
 
 ## Project Standards
 
-- **Tests**: Every feature and bug fix requires tests
+- **Tests**: Every feature and bug fix requires tests; an async test is marked `@pytest.mark.anyio`
 - **Commits**: [Conventional Commits](https://www.conventionalcommits.org/), subject ≤ 50 chars, imperative mood; no body unless the change needs a "why" (then max 5 bullets); no "Co-Authored-By" footers
 - **Docstrings and comments**: Google style, one imperative summary line ending in a period (`Return the cached settings.`), `Args:` on public functions only. Comments are short and explain *why* a design choice was made; never restate what the code already says
 - **Logging**: `from demo_proj.logging import get_logger` — structured key-value pairs (`log.info("user saved", user_id=uid)`), never f-strings, never secrets or PII
 - **Config**: New settings go in `src/demo_proj/settings.py` *and* in `.env.example`; a test asserts the two stay in sync
 - **Features**: each one is a package under `src/demo_proj/`, shaped like `health/`: `router.py` for HTTP only, `schemas.py` for the request and response models, `service.py` for the logic, with no FastAPI imports so it is testable without HTTP. Every route lives under `/api`
+- **Container**: `Dockerfile` builds the image that serves the API. It copies named files only, and `.dockerignore` lists them: a new file the image needs goes in both
 - **Imports**: `demo_proj/__init__.py` exports only metadata, on purpose — import from the module that owns the name, not the package root
 
 ### Checks

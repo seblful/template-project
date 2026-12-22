@@ -12,7 +12,7 @@ ______________________________________________________________________
 
 ## Project Standards
 
-- **Tests**: Every feature and bug fix requires tests
+- **Tests**: Every feature and bug fix requires tests; an async test is marked `@pytest.mark.anyio`
 - **Commits**: [Conventional Commits](https://www.conventionalcommits.org/), subject ≤ 50 chars, imperative mood; no body unless the change needs a "why" (then max 5 bullets); no "Co-Authored-By" footers
 - **Docstrings and comments**: Google style, one imperative summary line ending in a period (`Return the cached settings.`), `Args:` on public functions only. Comments are short and explain *why* a design choice was made; never restate what the code already says
 - **Logging**: `from demo_proj.logging import get_logger` — structured key-value pairs (`log.info("user saved", user_id=uid)`), never f-strings, never secrets or PII

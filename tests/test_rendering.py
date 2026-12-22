@@ -12,6 +12,7 @@ Whether those files then pass their own checks is the slow tier's job; see
 """
 
 import difflib
+import json
 import re
 import shutil
 from pathlib import Path
@@ -127,12 +128,27 @@ def test_no_unrendered_jinja_survives(rendered: Project) -> None:
 
 
 def test_github_workflows_pass_actionlint(rendered: Project) -> None:
-    """The rendered GitHub workflows pass actionlint, reusable calls included."""
+    """The rendered GitHub workflows pass actionlint."""
     workflows = sorted((rendered.path / ".github/workflows").glob("*.yml"))
     if not workflows:
         pytest.skip("no GitHub workflows in this answer set")
     # By path, from the project: with no .git, actionlint finds no project to look in.
     run("actionlint", *map(str, workflows), cwd=rendered.path)
+
+
+def test_dockerfile_builds_with_the_bun_the_web_app_names(rendered: Project) -> None:
+    """The Dockerfile's Bun image is the version web/package.json pins.
+
+    A bump of one alone would build the image with a Bun that may read the lockfile
+    differently.
+    """
+    dockerfile = rendered.path / "Dockerfile"
+    if not rendered.answers.get("web", False) or not dockerfile.is_file():
+        pytest.skip("only a web app in an image is built by the image's Bun")
+    package = json.loads((rendered.path / "web/package.json").read_text("utf-8"))
+    tag = package["packageManager"].replace("bun@", "oven/bun:")
+
+    assert f"FROM {tag}-slim AS web\n" in dockerfile.read_text("utf-8")
 
 
 @pytest.mark.parametrize(

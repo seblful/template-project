@@ -19,7 +19,7 @@ uv run demo-proj serve --reload   # restarts on source changes, for development
 uv run demo-proj openapi          # the OpenAPI schema, as JSON
 ```
 
-Every route lives under `/api`, which leaves the other paths free for a web app on the same origin. `health/` is the example feature; `AGENTS.md` describes the layout every feature follows.
+Every route lives under `/api`, which leaves the other paths free for a web app on the same origin: `DEMO_PROJ_WEB_DIST` names the folder of a built one to serve there. `health/` is the example feature; `AGENTS.md` describes the layout every feature follows.
 
 The web app lives in `web/`, a self-contained [Bun](https://bun.sh/) project built with React, [TanStack Router](https://tanstack.com/router), [TanStack Query](https://tanstack.com/query), [Tailwind CSS](https://tailwindcss.com/) and [Vite](https://vite.dev/):
 
@@ -28,7 +28,7 @@ bun run --cwd web dev     # http://localhost:5173, reloads as you edit
 bun run --cwd web build   # static files in web/dist
 ```
 
-In development, run `serve --reload` and the dev server side by side: the dev server forwards `/api` to the API on port 8000, so both share one origin, as they should behind one host in production.
+In development, run `serve --reload` and the dev server side by side: the dev server forwards `/api` to the API on port 8000, so both share one origin. They do in production too, where the API serves the built app: the image below does, and so does `DEMO_PROJ_WEB_DIST=web/dist uv run demo-proj serve` after a build.
 
 `web/src/api/` holds a typed client generated from the API's OpenAPI schema, so a renamed field in a Pydantic model breaks the type check of every component that reads it. A hook regenerates it whenever `src/`, the version or a dependency changes; commit what it writes. `AGENTS.md` describes how the app is laid out.
 
@@ -48,6 +48,15 @@ To add a setting, add a field to a group in `src/demo_proj/settings.py` (use `Se
 ## Logging
 
 Logs go to stderr as text, or as JSON with `DEMO_PROJ_LOGGING__FORMAT=json`, uvicorn's access and error logs included. `DEMO_PROJ_LOGGING__LEVEL` sets the lowest level that is logged, in any letter case. Python warnings are logged too.
+
+## Container
+
+```bash
+docker build --tag demo-proj .
+docker run --rm --publish 8000:8000 demo-proj
+```
+
+The image serves the API and the built web app on port 8000 as an unprivileged user, and logs JSON. Pass settings with `--env` or `--env-file .env`.
 
 ## Development
 

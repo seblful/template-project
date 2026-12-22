@@ -16,7 +16,6 @@ project_type:
   help: What kind of project is this?
   choices:
     - cli
-    - library
     - api
   default: cli
 
@@ -28,13 +27,12 @@ web:
   # `copier update --data web=true` adds web/ and touches nothing else of the API.
   when: "{{ project_type == 'api' }}"
 
-# Derived, never asked. `when: false` also keeps it out of the answers file, so an
-# update recomputes it from project_type instead of replaying a stale value.
-application:
+docker:
   type: bool
-  # Applications load settings and configure logging; a library leaves both to its host.
-  default: "{{ project_type != 'library' }}"
-  when: false
+  help: Add a Dockerfile that serves the API?
+  # Computed, not `true`: a question that is not asked still renders with its default.
+  default: "{{ project_type == 'api' }}"
+  when: "{{ project_type == 'api' }}"
 
 package_name:
   type: str
@@ -118,15 +116,6 @@ license:
     - Apache
   default: None
 
-publish:
-  type: bool
-  help: Publish releases to PyPI? (adds a release workflow on GitHub)
-  # Defaults to what a license used to imply, so an update from a release that had no
-  # such question keeps the workflow it already shipped.
-  default: "{{ license != 'None' and project_type != 'api' }}"
-  # An API is deployed, never uploaded.
-  when: "{{ project_type != 'api' }}"
-
 python_version:
   type: str
   help: What Python version should the project target? (major.minor)
@@ -138,18 +127,6 @@ python_version:
     python_version must be 3.11 or newer, major.minor only, e.g. 3.14 (a patch version
     produces an invalid "Programming Language :: Python :: X" classifier)
     {% endif %}
-
-# Derived like application, and empty unless a library can run on a newer Python than
-# its floor: its CI then runs both ends of what requires-python promises. The one
-# place the newest released minor is named; bump it when uv can install the next.
-newest_python:
-  type: str
-  default: >-
-    {%- set newest = 15 -%}
-    {%- if project_type == 'library' and (python_version.split('.')[1] | int) < newest -%}
-    3.{{ newest }}
-    {%- endif -%}
-  when: false
 
 ci:
   type: str
@@ -246,12 +223,12 @@ _migrations:
   - {version: v1.1.2, command: *print-note}
   - {version: v1.1.3, command: *print-note}
   - {version: v1.1.4, command: *print-note}
+  - {version: v1.1.5, command: *print-note}
 
 _message_after_copy: |
   {{ project_slug }} is ready.
 
       cd {{ _copier_conf.dst_path.name }}
-  {%- if application %}
       cp .env.example .env
   {%- if project_type == 'cli' %}
       uv run --env-file .env {{ project_slug }} settings
@@ -262,7 +239,6 @@ _message_after_copy: |
   .env.example is the committed contract listing every supported key; your own .env is
   gitignored and yours to edit. uv loads it only when selected, with --env-file or
   UV_ENV_FILE; the application never reads a dotenv file itself.
-  {%- endif %}
   {%- if project_type == 'api' %}
 
   The interactive API docs are then at http://127.0.0.1:8000/api/docs.

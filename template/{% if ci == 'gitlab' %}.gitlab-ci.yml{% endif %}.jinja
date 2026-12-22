@@ -63,12 +63,6 @@ check:
 {%- if web %}
   extends: .bun
 {%- endif %}
-{%- if newest_python %}
-  parallel:
-    matrix:
-      # requires-python promises every version from the oldest up, so both ends run.
-      - UV_PYTHON: ["{{ python_version }}", "{{ newest_python }}"]
-{%- endif %}
   rules:
     # The schedule exists for the audit; an unchanged lockfile needs no re-check.
     - if: $SCHEDULED_AUDIT

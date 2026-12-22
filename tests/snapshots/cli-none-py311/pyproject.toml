@@ -18,24 +18,23 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
-    "typer>=0.12.0",
+    "typer>=0.15.4",
     "structlog>=24.1.0",
-    "pydantic>=2.7.0",
+    "pydantic>=2.12.0",
     "pydantic-settings>=2.14.2",
 ]
 
 [project.scripts]
 demo-proj = "demo_proj.cli:app"
 
-# ty and prek are pre-1.0: breaking changes land between patch releases.
 [dependency-groups]
 dev = [
     "pytest>=9.0.0,<10",
     "pytest-cov>=7.0.0,<8",
     "ruff>=0.17.0,<0.18",
     "mdformat>=1.0.0,<2",
-    "ty>=0.0.28,<0.1",
-    "prek>=0.5.5,<0.6",
+    "ty>=1.5.0,<2",
+    "prek>=0.6.0,<0.7",  # pre-1.0: a minor release can carry breaking changes
     "import-linter>=2.17,<3",
 ]
 

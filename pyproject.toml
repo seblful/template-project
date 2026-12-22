@@ -13,9 +13,8 @@ dev = [
     "actionlint-py>=1.7.0,<2",
     "ruff>=0.17.6,<0.18",
     "mdformat>=1.0.0,<2",
-    # Both pre-1.0: breaking changes land between patch releases.
-    "prek>=0.5.11,<0.6",
-    "ty>=0.0.115,<0.1",
+    "ty>=1.5.0,<2",
+    "prek>=0.6.0,<0.7",  # pre-1.0: a minor release can carry breaking changes
 ]
 
 [tool.uv]

@@ -23,9 +23,15 @@
     },
     {
       "customType": "regex",
-      "description": "The Bun version in the template's packageManager, which this repo's CI reads from a snapshot",
-      "managerFilePatterns": ["/^template/.+/package\\.json\\.jinja$/"],
-      "matchStrings": ["\"packageManager\": \"bun@(?<currentValue>[\\d.]+)\""],
+      "description": "The Bun version in the template's packageManager, which this repo's CI reads from a snapshot, and in its Dockerfile",
+      "managerFilePatterns": [
+        "/^template/.+/package\\.json\\.jinja$/",
+        "/^template/.+Dockerfile.+\\.jinja$/"
+      ],
+      "matchStrings": [
+        "\"packageManager\": \"bun@(?<currentValue>[\\d.]+)\"",
+        "FROM oven/bun:(?<currentValue>[\\d.]+)-slim"
+      ],
       "depNameTemplate": "bun",
       "packageNameTemplate": "oven-sh/bun",
       "datasourceTemplate": "github-releases",

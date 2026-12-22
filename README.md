@@ -1,6 +1,6 @@
 # Python Project Template
 
-A [Copier](https://copier.readthedocs.io/) template for Python projects: uv, Ruff, ty, pytest and prek, plus Typer, pydantic-settings and structlog for applications, FastAPI for an API and an optional React web app beside it.
+A [Copier](https://copier.readthedocs.io/) template for Python projects: uv, Ruff, ty, pytest and prek, with Typer, pydantic-settings and structlog, plus FastAPI for an API, its Dockerfile and an optional React web app beside it.
 
 ## Create a project
 
@@ -33,15 +33,15 @@ Your answers are kept in `.copier-answers.yml`. Notes for a breaking release pri
 | `project_slug` | Project name, kebab-case |
 | `package_name` | Python package, snake_case |
 | `project_description` | One line |
-| `project_type` | `cli`: an application with a Typer CLI, settings and logging. `library`: a package with no runtime dependencies. `api`: a FastAPI service with the same settings and logging |
+| `project_type` | `cli`: an application with a Typer CLI, settings and logging. `api`: a FastAPI service with the same settings and logging |
 | `web` | `api` only: add a React app in `web/`, built with Bun and Vite, with a typed client generated from the API's OpenAPI schema (default no; `copier update --data web=true` adds it later) |
+| `docker` | `api` only: add a Dockerfile for the API and, with `web`, the app it serves (default yes) |
 | `author_name`, `author_email` | Required, no default |
 | `license` | None, MIT or Apache |
-| `publish` | Not for an `api`: add a release workflow that publishes tags to PyPI (default: yes when there is a license) |
 | `python_version` | 3.11 or newer (default 3.14) |
 | `ci` | `github` (Ubuntu and Windows), `gitlab` or `none` |
 
-Every project gets an `AGENTS.md` for coding assistants and defines its checks once, in `.pre-commit-config.yaml`: lint, format, types, import rules, a secret scan and `pytest --cov`. Git hooks run them on commit and push and check commit messages; `uv run prek run --all-files --hook-stage manual` runs all of them, locally and in CI. CI adds a weekly dependency audit, a library's CI also runs the newest Python, and a GitHub project that publishes gets a release workflow for PyPI.
+Every project gets an `AGENTS.md` for coding assistants and defines its checks once, in `.pre-commit-config.yaml`: lint, format, types, import rules, a secret scan and `pytest --cov`. Git hooks run them on commit and push and check commit messages; `uv run prek run --all-files --hook-stage manual` runs all of them, locally and in CI. CI adds a weekly dependency audit.
 
 ## Developing the template
 
@@ -59,7 +59,7 @@ uv run pytest --update-snapshots         # after an intended change; then read t
 uv run pytest -m slow -k cli-none-py311  # slow: generate one answer set, run its checks
 ```
 
-[CI](.github/workflows/ci.yml) runs both, plus `copier update` from the last release and older ones, and once a week resolves the newest dependency releases, where every other run resolves those current at the template's last dependency change. See [AGENTS.md](AGENTS.md).
+[CI](.github/workflows/ci.yml) runs both, plus `copier update` from the last release and older ones, and once a week resolves the newest dependency releases, where every other run resolves those current at the template's last dependency change. That weekly run also fails when a version cap keeps a newer release out. See [AGENTS.md](AGENTS.md).
 
 Releases are git tags (`v1.1.0`, `v1.1.1`, …).
 

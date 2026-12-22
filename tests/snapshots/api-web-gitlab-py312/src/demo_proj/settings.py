@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, DirectoryPath, Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
@@ -35,11 +35,16 @@ class Settings(BaseSettings):
     """
 
     logging: LoggingSettings = Field(default_factory=LoggingSettings)
+    web_dist: DirectoryPath | None = Field(
+        default=None, description="Folder of a built web app, served at `/`"
+    )
 
     model_config = SettingsConfigDict(
         # Keeps generic names the platform sets, such as HOST or PORT, from colliding.
         env_prefix="DEMO_PROJ_",
         env_nested_delimiter="__",
+        # An empty WEB_DIST would otherwise mean the working directory, and serve it.
+        env_ignore_empty=True,
         frozen=True,
         # A rejected value may be a secret: SecretStr masks only what passed validation.
         hide_input_in_errors=True,

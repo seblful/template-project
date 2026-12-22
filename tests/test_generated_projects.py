@@ -6,10 +6,14 @@ them. Run one set with `uv run pytest -m slow -k cli-none-py311`.
 """
 
 import json
+import os
 import re
+import shutil
 import subprocess
+import time
 import urllib.request
-from collections.abc import Mapping
+from collections.abc import Generator, Mapping
+from contextlib import contextmanager
 from pathlib import Path
 
 import pytest
@@ -45,10 +49,12 @@ def test_every_check_passes(project: Project) -> None:
     The ruff-format and mdformat hooks carry the most weight: the template runs no
     formatter, so they see exactly what the template sources render to.
     """
-    hooks = project.path / ".git" / "hooks"
-    assert (hooks / "pre-commit").is_file()
-    assert (hooks / "pre-push").is_file()
-    assert (hooks / "commit-msg").is_file()
+    # prek registers its hooks in git's config where git can run them from there, since
+    # 2.54, and writes them as files for an older git.
+    config = run("git", "config", "--local", "--list", cwd=project.path).stdout
+    for hook in ("pre-commit", "pre-push", "commit-msg"):
+        script = project.path / ".git" / "hooks" / hook
+        assert script.is_file() or f"hook.prek-managed-{hook}.event={hook}" in config
 
     run_every_check(
         project.path,
@@ -256,6 +262,81 @@ def test_a_version_bump_refreshes_the_api_client(project: Project) -> None:
     assert "files were modified by this hook" in output, output
 
 
+def test_no_version_cap_is_behind(project: Project) -> None:
+    """In the weekly canary, no direct dependency has a release its cap keeps out.
+
+    The canary resolves the newest versions the caps allow, so without this it stays
+    green while a cap falls behind, as it did for three weeks after ty 1.0. A failure
+    is a cap to raise in the template, or to leave as it is on purpose.
+    """
+    if not os.environ.get("TEMPLATE_UNPINNED"):
+        pytest.skip("only the weekly canary resolves the newest releases")
+    tree = run("uv", "tree", "--outdated", "--depth", "1", cwd=project.path).stdout
+    behind = [line for line in tree.splitlines() if "(latest:" in line]
+
+    assert behind == []
+
+
+@contextmanager
+def _running(image: str) -> Generator[str]:
+    """Run `image` on a free port, yielding its URL once the API answers there."""
+    publish = ("--detach", "--publish", "127.0.0.1::8000")
+    container = run("docker", "run", *publish, image, cwd=REPO).stdout.strip()
+    try:
+        address = run("docker", "port", container, "8000", cwd=REPO).stdout.strip()
+        for _ in range(30):
+            try:
+                urllib.request.urlopen(f"http://{address}/api/health", timeout=5)
+                break
+            except OSError:
+                time.sleep(1)
+        else:
+            pytest.fail(run("docker", "logs", container, cwd=REPO).stdout)
+        yield f"http://{address}"
+    finally:
+        run("docker", "rm", "--force", "--volumes", container, cwd=REPO)
+
+
+def test_image_serves_the_project(project: Project) -> None:
+    """The Dockerfile builds, and its image serves the API and the web app, if any.
+
+    Nothing else builds it: a generated project's checks do not need Docker.
+    """
+    if not (project.path / "Dockerfile").is_file():
+        pytest.skip("no Dockerfile in this answer set")
+    docker = shutil.which("docker")
+    info = [docker or "", "info", "--format", "{{.OSType}}"]
+    if (
+        not docker
+        or "linux"
+        not in subprocess.run(info, capture_output=True, text=True, check=False).stdout
+    ):
+        pytest.skip("no Docker daemon that runs Linux containers")
+    # The tests' resolution cutoff is recorded in the lockfile, which `--locked` calls
+    # stale in the image, where the variable that set it is missing.
+    lockfile = project.path / "uv.lock"
+    locked = lockfile.read_text("utf-8")
+    image = f"template-test-{project.name}"
+    try:
+        lockfile.write_text(
+            re.sub(r"\[options\]\nexclude-newer = .*\n\n", "", locked), "utf-8"
+        )
+        run("docker", "build", "--tag", image, ".", cwd=project.path)
+    finally:
+        lockfile.write_text(locked, "utf-8")
+
+    try:
+        with _running(image) as url:
+            request = urllib.request.Request(url, headers={"Accept": "text/html"})
+            if project.answers.get("web", False):
+                with urllib.request.urlopen(request, timeout=5) as page:
+                    assert '<div id="root">' in page.read().decode()
+            user = run("docker", "run", "--rm", image, "id", "-un", cwd=REPO).stdout
+            assert user.strip() == "app"
+    finally:
+        run("docker", "rmi", "--force", image, cwd=REPO)
+
+
 def test_copy_into_an_existing_repo_commits_nothing(tmp_path: Path) -> None:
     """Copied over a repo that has commits, the template leaves committing to its owner.
 
@@ -269,7 +350,7 @@ def test_copy_into_an_existing_repo_commits_nothing(tmp_path: Path) -> None:
     run("git", *identity, "commit", "--allow-empty", "-m", "chore: theirs", cwd=path)
     (path / "notes.txt").write_text("uncommitted work\n", encoding="utf-8")
 
-    generate(path, {**BASE_ANSWERS, "project_type": "library"})
+    generate(path, {**BASE_ANSWERS, "project_type": "cli"})
 
     log = run("git", "log", "--format=%s", cwd=path).stdout.splitlines()
     assert log == ["chore: theirs"]
@@ -304,8 +385,7 @@ def test_installed_wheel_works(project: Project, tmp_path: Path) -> None:
         "python", "-c", f"import {PACKAGE}; print({PACKAGE}.__version__)"
     )
     assert version.strip() == "0.1.0"
-    if project_type != "library":
-        assert "demo-proj 0.1.0" in run_installed("demo-proj", "--version")
+    assert "demo-proj 0.1.0" in run_installed("demo-proj", "--version")
     if project_type == "cli":
         run_installed("demo-proj", "settings")
     if project_type == "api":

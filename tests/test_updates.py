@@ -65,8 +65,8 @@ def test_update_from_the_latest_release(
 @pytest.mark.parametrize(
     ("release", "answers"),
     [
-        pytest.param("v0.9.3", {"project_type": "library"}, id="library"),
-        pytest.param("v1.0.0", {"license": "MIT"}, id="cli"),
+        pytest.param("v0.9.3", {}, id="v0.9"),
+        pytest.param("v1.0.0", {"license": "MIT"}, id="v1.0"),
     ],
 )
 def test_update_from_an_older_release(

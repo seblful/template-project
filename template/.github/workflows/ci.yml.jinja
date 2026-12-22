@@ -9,7 +9,7 @@ on:
   pull_request:
   schedule:
     - cron: "0 6 * * 1"  # weekly dependency audit
-  workflow_call:  # release.yml runs every check before it publishes, if there is one
+  workflow_call:  # so a release or deploy workflow can run every check first
 
 permissions:
   contents: read
@@ -30,14 +30,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-{%- endraw %}
-{%- if newest_python %}
-        # requires-python promises every version from the oldest up, so both ends run.
-        python: ["{{ python_version }}", "{{ newest_python }}"]
-    env:
-      UV_PYTHON: {% raw %}${{ matrix.python }}{% endraw %}
-{%- endif %}
-{% raw %}    steps:
+    steps:
       # Actions are pinned by hash, as zizmor requires: a tag can be moved to other
       # code. Dependabot bumps the hash and the version comment together.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1

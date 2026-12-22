@@ -1,0 +1,18 @@
+This update crossed v1.1.5, which drops the library type and PyPI releases, and adds a
+Dockerfile to an API:
+
+- The library project type is gone. If this project is one, the update has made it a
+  cli: discard the update, and pass `--vcs-ref v1.1.4` to any later one.
+- The publish question is gone, with release.yml. To keep releasing to PyPI, restore
+  .github/workflows/release.yml from your history and delete the "Private :: Do Not
+  Upload" classifier that this update added to pyproject.toml.
+- An API gets a Dockerfile and a .dockerignore. If you have your own, keep yours with
+  `copier update --data docker=false`.
+- An API serves a built web app at / when <PACKAGE_NAME>_WEB_DIST names its folder, so
+  code of your own that did this can go. An empty variable now counts as unset.
+- An API's tests/conftest.py has an anyio_backend fixture, so an async test needs only
+  `@pytest.mark.anyio`. Delete the fixture if you had one already. Tests that run on
+  pytest-asyncio keep working.
+- ty is now 1.5 or newer and prek 0.6: ty is stable since 1.0 and can report errors it
+  missed before. With git 2.54 or newer, prek registers the hooks of a new clone in
+  .git/config instead of .git/hooks. typer and pydantic have higher floors.

@@ -1,0 +1,17 @@
+# Everything is left out except what the Dockerfile copies, so a secret or a local
+# environment cannot reach the image. A new COPY needs its source listed here.
+*
+!pyproject.toml
+!uv.lock
+!README.md
+{%- if license != 'None' %}
+!LICENSE
+{%- endif %}
+!src
+{%- if web %}
+!web
+web/node_modules
+web/dist
+{%- endif %}
+**/__pycache__
+**/.env*

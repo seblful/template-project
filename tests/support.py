@@ -20,35 +20,21 @@ BASE_ANSWERS: dict[str, Any] = {
 }
 
 # Together these cover every value of every answer at least once. cli-none-py311 meets
-# the oldest Python; cli-github runs the newest, which CI runs on Linux only, and
-# publishes, because a cli's release.yml differs from a library's. An api with a license
-# on purpose: it still gets no release.yml.
+# the oldest Python; cli-github runs the newest, which CI runs on Linux only: bump it
+# once uv can install the next one. The api without a Dockerfile is the one CI runs on
+# Windows, whose runners cannot build it.
 ANSWER_SETS: dict[str, dict[str, Any]] = {
     "cli-github": {
         "project_type": "cli",
         "python_version": "3.15",
         "license": "None",
-        "publish": True,
         "ci": "github",
     },
     "cli-none-py311": {
         "project_type": "cli",
         "python_version": "3.11",
         "license": "Apache",
-        "publish": False,
         "ci": "none",
-    },
-    "library-github-py312": {
-        "project_type": "library",
-        "python_version": "3.12",
-        "license": "MIT",
-        "ci": "github",
-    },
-    "library-gitlab": {
-        "project_type": "library",
-        "python_version": "3.14",
-        "license": "None",
-        "ci": "gitlab",
     },
     "api-gitlab-py313": {
         "project_type": "api",
@@ -66,6 +52,7 @@ ANSWER_SETS: dict[str, dict[str, Any]] = {
     "api-web-gitlab-py312": {
         "project_type": "api",
         "web": True,
+        "docker": False,
         "python_version": "3.12",
         "license": "None",
         "ci": "gitlab",

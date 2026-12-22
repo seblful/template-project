@@ -18,7 +18,7 @@ uv run demo-proj serve --reload   # restarts on source changes, for development
 uv run demo-proj openapi          # the OpenAPI schema, as JSON
 ```
 
-Every route lives under `/api`, which leaves the other paths free for a web app on the same origin. `health/` is the example feature; `AGENTS.md` describes the layout every feature follows.
+Every route lives under `/api`, which leaves the other paths free for a web app on the same origin: `DEMO_PROJ_WEB_DIST` names the folder of a built one to serve there. `health/` is the example feature; `AGENTS.md` describes the layout every feature follows.
 
 ## Configuration
 
@@ -36,6 +36,15 @@ To add a setting, add a field to a group in `src/demo_proj/settings.py` (use `Se
 ## Logging
 
 Logs go to stderr as text, or as JSON with `DEMO_PROJ_LOGGING__FORMAT=json`, uvicorn's access and error logs included. `DEMO_PROJ_LOGGING__LEVEL` sets the lowest level that is logged, in any letter case. Python warnings are logged too.
+
+## Container
+
+```bash
+docker build --tag demo-proj .
+docker run --rm --publish 8000:8000 demo-proj
+```
+
+The image serves the API on port 8000 as an unprivileged user, and logs JSON. Pass settings with `--env` or `--env-file .env`.
 
 ## Development
 

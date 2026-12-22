@@ -71,14 +71,13 @@ jobs:
         # Answer sets live in tests/support.py; each generates one and runs every
         # check the project defines. Then `copier update`, from the latest tag (as a
         # cli and as an api with a web app), from older tags and from an api to one
-        # with a web app, and a copy over a repo that already has commits.
+        # with a web app, and a copy over a repo that already has commits. The answer
+        # sets with a Dockerfile run on Linux, whose runners can build it.
         include:
           - {os: ubuntu-latest, select: cli-github}
-          - {os: ubuntu-latest, select: library-github-py312}
+          - {os: ubuntu-latest, select: api-gitlab-py313}
           - {os: ubuntu-latest, select: api-web-github}
           - {os: windows-latest, select: cli-none-py311}
-          - {os: windows-latest, select: library-gitlab}
-          - {os: windows-latest, select: api-gitlab-py313}
           - {os: windows-latest, select: api-web-gitlab-py312}
           - {os: ubuntu-latest, select: latest_release and cli}
           - {os: ubuntu-latest, select: latest_release and api-web}

@@ -24,3 +24,9 @@ def _isolated_logging() -> Iterator[None]:
     """Detach any handler a test installed."""
     yield
     reset_logging()
+
+
+@pytest.fixture
+def anyio_backend() -> str:
+    """Run tests marked `anyio` on asyncio only, the event loop uvicorn runs."""
+    return "asyncio"

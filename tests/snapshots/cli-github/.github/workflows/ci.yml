@@ -6,7 +6,7 @@ on:
   pull_request:
   schedule:
     - cron: "0 6 * * 1"  # weekly dependency audit
-  workflow_call:  # release.yml runs every check before it publishes, if there is one
+  workflow_call:  # so a release or deploy workflow can run every check first
 
 permissions:
   contents: read
