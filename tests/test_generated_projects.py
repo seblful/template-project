@@ -5,15 +5,18 @@ Template sources are not valid Python until rendered, so this is the only real t
 them. Run one set with `uv run pytest -m slow -k cli-none-py311`.
 """
 
+import re
 import subprocess
 from collections.abc import Mapping
 from pathlib import Path
 
 import pytest
+import yaml
 from support import (
     ANSWER_SETS,
     BASE_ANSWERS,
     PACKAGE,
+    REPO,
     Project,
     generate,
     run,
@@ -163,6 +166,49 @@ def test_biome_rejects_cycles_and_imports_across_layers(project: Project) -> Non
         biome,
         "noRestrictedImports",
     )
+
+
+def test_package_name_cannot_be_a_name_python_uses(project: Project) -> None:
+    """The validator lists every keyword and standard library module of this Python.
+
+    Checked here because the project's Python is the one that matters, and the newest
+    answer set is the first to meet a new module.
+    """
+    if project.answers["python_version"] in {"3.11", "3.12"}:
+        pytest.skip("has modules that are gone since, whose names are free")
+    script = "import keyword, sys; print(*keyword.kwlist, *sys.stdlib_module_names)"
+    names = run("uv", "run", "python", "-c", script, cwd=project.path).stdout.split()
+    config = yaml.safe_load((REPO / "copier.yml").read_text(encoding="utf-8"))
+    listed = set(config["package_name"]["validator"].split())
+
+    # Other names, such as `_thread` or `True`, are not valid answers to begin with.
+    taken = {name for name in names if re.fullmatch("[a-z][a-z0-9_]*", name)}
+    assert taken - listed == set()
+
+
+def test_a_version_bump_refreshes_the_api_client(project: Project) -> None:
+    """Committing only a new version runs the client hook, whose output contains it.
+
+    Skipped there, the stale client would first fail in CI, which runs every hook.
+    """
+    if not project.answers.get("web", False):
+        pytest.skip("no web app in this answer set")
+    try:
+        run("uv", "version", "--bump", "patch", cwd=project.path)
+        run("git", "add", "--all", cwd=project.path)
+        result = subprocess.run(
+            ["uv", "run", "prek", "run", "api-client"],
+            cwd=project.path,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+        )
+    finally:
+        run("git", "restore", "--staged", "--worktree", ".", cwd=project.path)
+    output = result.stdout + result.stderr
+    assert result.returncode != 0, output
+    assert "files were modified by this hook" in output, output
 
 
 def test_copy_into_an_existing_repo_commits_nothing(tmp_path: Path) -> None:

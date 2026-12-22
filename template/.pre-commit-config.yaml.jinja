@@ -39,6 +39,12 @@ repos:
         language: system
         files: ^(src/|pyproject\.toml$)
         pass_filenames: false  # contracts span the whole import graph
+      - id: uv-lock
+        name: uv lock
+        entry: uv lock
+        language: system
+        files: ^(pyproject\.toml|uv\.lock)$
+        pass_filenames: false
       - id: pytest
         name: pytest
         entry: uv run pytest --cov
@@ -53,7 +59,8 @@ repos:
         name: api client is current
         entry: bun run --cwd web generate
         language: system
-        files: ^(src/|web/src/api/)
+        # The schema carries the version, and FastAPI and orval decide what is written.
+        files: ^(src/|pyproject\.toml$|uv\.lock$|web/(src/api/|package\.json$|bun\.lock$))
         pass_filenames: false
       - id: biome
         name: biome check
@@ -96,10 +103,6 @@ repos:
       - id: check-json
       - id: check-added-large-files
       - id: check-merge-conflict
-  - repo: https://github.com/astral-sh/uv-pre-commit
-    rev: 0.13.0
-    hooks:
-      - id: uv-lock
   - repo: https://github.com/gitleaks/gitleaks
     rev: v8.30.1
     hooks:
@@ -113,11 +116,11 @@ repos:
         stages: [manual]
   # Skips itself when there is no workflow to scan, as in a GitLab project.
   - repo: https://github.com/zizmorcore/zizmor-pre-commit
-    rev: v1.30.1
+    rev: v1.33.1
     hooks:
       - id: zizmor
   - repo: https://github.com/compilerla/conventional-pre-commit
-    rev: v4.4.0
+    rev: v4.5.0
     hooks:
       - id: conventional-pre-commit
         stages: [commit-msg]

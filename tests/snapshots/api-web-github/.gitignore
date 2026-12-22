@@ -40,11 +40,11 @@ htmlcov/
 # Logs
 *.log
 
-# Secrets
+# Secrets. The folders are anchored: a package may be called `credentials` too.
 *.key
 *.pem
-secrets/
-credentials/
+/secrets/
+/credentials/
 .ssh/
 
 # Claude Code personal files (may contain machine-specific paths or credentials).

@@ -4,7 +4,8 @@
 #
 # Release by bumping the version, then pushing a matching tag:
 #   uv version --bump patch && git commit -am "chore: release v$(uv version --short)"
-#   git tag "v$(uv version --short)" && git push --follow-tags
+#   git tag -a "v$(uv version --short)" -m "v$(uv version --short)"
+#   git push --follow-tags  # pushes annotated tags only, hence -a
 name: Release
 
 on:
@@ -35,7 +36,7 @@ jobs:
 
       - name: Install uv
         # No cache: a release must not restore state that another run wrote.
-        uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884  # v10.3.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
         with:
           version: "0.13.x"
           enable-cache: false
@@ -68,7 +69,7 @@ jobs:
           path: dist/
 
       - name: Install uv
-        uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884  # v10.3.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
         with:
           version: "0.13.x"
           enable-cache: false

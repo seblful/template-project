@@ -36,6 +36,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0  # the secret scan reads the whole history
 
       - name: Install uv
         # Hash pins throughout, as zizmor requires: a tag can be moved to other code.
@@ -67,8 +68,8 @@ jobs:
       matrix:
         # Answer sets live in tests/support.py; each generates one and runs every
         # check the project defines. Then `copier update`, from the latest tag (as a
-        # cli and as an api with a web app) and from an api to one with a web app,
-        # and a copy over a repo that already has commits.
+        # cli and as an api with a web app), from older tags and from an api to one
+        # with a web app, and a copy over a repo that already has commits.
         include:
           - {os: ubuntu-latest, select: cli-github}
           - {os: ubuntu-latest, select: library-github-py312}
@@ -79,6 +80,7 @@ jobs:
           - {os: windows-latest, select: api-web-gitlab-py312}
           - {os: ubuntu-latest, select: latest_release and cli}
           - {os: ubuntu-latest, select: latest_release and api-web}
+          - {os: ubuntu-latest, select: older_release}
           - {os: ubuntu-latest, select: web_app}
           - {os: ubuntu-latest, select: existing_repo}
     steps:

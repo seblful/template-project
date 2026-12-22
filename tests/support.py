@@ -124,7 +124,7 @@ REQUIRED_HOOKS = [
     "pytest",
     "mdformat",
     "trim trailing whitespace",
-    "uv-lock",
+    "uv lock",
     # The staged-changes hook would pass on anything here: nothing is staged.
     "Detect hardcoded secrets in history",
 ]

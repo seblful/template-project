@@ -39,14 +39,6 @@
         "\"(?<depName>(?:@[\\w.-]+/)?[\\w.-]+)\": \"\\^(?<currentValue>[\\d.]+)\""
       ],
       "datasourceTemplate": "npm"
-    },
-    {
-      "customType": "regex",
-      "description": "The Biome version in biome.json's $schema URL, which must match the package",
-      "managerFilePatterns": ["/^template/.+/biome\\.json$/"],
-      "matchStrings": ["biomejs\\.dev/schemas/(?<currentValue>[\\d.]+)/schema\\.json"],
-      "depNameTemplate": "@biomejs/biome",
-      "datasourceTemplate": "npm"
     }
   ],
   "packageRules": [

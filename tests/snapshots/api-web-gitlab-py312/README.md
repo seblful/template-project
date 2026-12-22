@@ -30,7 +30,7 @@ bun run --cwd web build   # static files in web/dist
 
 In development, run `serve --reload` and the dev server side by side: the dev server forwards `/api` to the API on port 8000, so both share one origin, as they should behind one host in production.
 
-`web/src/api/` holds a typed client generated from the API's OpenAPI schema, so a renamed field in a Pydantic model breaks the type check of every component that reads it. A hook regenerates it whenever `src/` changes; commit what it writes. `AGENTS.md` describes how the app is laid out.
+`web/src/api/` holds a typed client generated from the API's OpenAPI schema, so a renamed field in a Pydantic model breaks the type check of every component that reads it. A hook regenerates it whenever `src/`, the version or a dependency changes; commit what it writes. `AGENTS.md` describes how the app is laid out.
 
 ## Configuration
 

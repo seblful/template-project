@@ -14,13 +14,14 @@ from support import BASE_ANSWERS, REPO, generate, run, run_every_check
 pytestmark = pytest.mark.slow
 
 
-def _update(path: Path, **data: object) -> None:
+def _update(path: Path, *, tasks: bool = True, **data: object) -> None:
     """Update the project at `path` to the template's working tree, never prompting."""
     run_update(
         path,
         data=data,
         defaults=True,
         unsafe=True,
+        skip_tasks=not tasks,
         overwrite=True,
         vcs_ref="HEAD",
         conflict="rej",
@@ -45,7 +46,9 @@ def test_update_from_the_latest_release(
     Once as the default cli and once as the widest project, an api with a web app,
     whose `web/` an update has the most ways to conflict with.
     """
-    tags = run("git", "tag", "--sort=-v:refname", cwd=REPO).stdout.split()
+    # On a tagged commit, updating from its own tag would change nothing.
+    before_head = ("--no-contains", "HEAD", "--sort=-v:refname")
+    tags = run("git", "tag", *before_head, cwd=REPO).stdout.split()
     if not tags:
         pytest.skip("no release tag to update from")
     path = tmp_path / "demo-proj"
@@ -57,6 +60,46 @@ def test_update_from_the_latest_release(
     # leaves the files it adds untracked.
     run("git", "add", "--all", cwd=path)
     run_every_check(path, web=bool(answers.get("web")), github=True)
+
+
+@pytest.mark.parametrize(
+    ("release", "answers"),
+    [
+        pytest.param("v0.9.3", {"project_type": "library"}, id="library"),
+        pytest.param("v1.0.0", {"license": "MIT"}, id="cli"),
+    ],
+)
+def test_update_from_an_older_release(
+    release: str,
+    answers: dict[str, object],
+    tmp_path: Path,
+    capfd: pytest.CaptureFixture[str],
+) -> None:
+    """An update across several releases has no conflicts and prints each one's note.
+
+    Without tasks, because an old release's would install whatever its dependencies are
+    today, and a tag cannot be fixed when one of them breaks. The update from the
+    latest release covers the tasks.
+    """
+    path = tmp_path / "demo-proj"
+    generate(path, {**BASE_ANSWERS, **answers}, vcs_ref=release, tasks=False)
+    run("git", "init", "--quiet", cwd=path)
+    run("git", "add", "--all", cwd=path)
+    identity = ("-c", "user.name=Demo Author", "-c", "user.email=demo@example.com")
+    run("git", *identity, "commit", "--quiet", "--message", "chore: start", cwd=path)
+    since = run("git", "tag", "--contains", release, "--merged", "HEAD", cwd=REPO)
+    notes = {note.stem for note in (REPO / "migrations").glob("*.txt")}
+    crossed = notes.intersection(since.stdout.split()) - {release}
+    assert crossed
+
+    _update(path, tasks=False)
+
+    printed = capfd.readouterr().out
+    missing = {note for note in crossed if f"This update crossed {note}" not in printed}
+    assert missing == set()
+    run("uv", "lock", cwd=path)
+    run("git", "add", "--all", cwd=path)
+    run_every_check(path, github=True)
 
 
 def _committed_copy(dst: Path) -> Path:

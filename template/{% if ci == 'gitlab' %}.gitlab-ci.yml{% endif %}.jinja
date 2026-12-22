@@ -65,6 +65,7 @@ check:
       when: never
     - when: on_success
   variables:
+    GIT_DEPTH: "0"  # the secret scan reads the whole history
     # Reports for GitLab's merge request widgets, added to the pytest hook's own run.
     PYTEST_ADDOPTS: --cov-report=xml --cov-report=term --junitxml=report.xml
   script:

@@ -41,4 +41,6 @@ class Settings(BaseSettings):
         env_prefix="DEMO_PROJ_",
         env_nested_delimiter="__",
         frozen=True,
+        # A rejected value may be a secret: SecretStr masks only what passed validation.
+        hide_input_in_errors=True,
     )

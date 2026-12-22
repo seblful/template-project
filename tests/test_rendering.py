@@ -26,6 +26,12 @@ SNAPSHOTS = Path(__file__).parent / "snapshots"
 # template came from, which differs on every checkout.
 UNSTABLE = {".copier-answers.yml"}
 
+# Jinja decodes its string literals, so a regex in copier.yml writes `\s` as `\\s`. Set
+# here only: the update tests render old releases, whose regexes cannot be fixed.
+pytestmark = pytest.mark.filterwarnings(
+    "error:.*invalid escape sequence:DeprecationWarning"
+)
+
 # `[^$]` before `{{` excludes GitHub Actions' own `${{ ... }}` expressions.
 UNRENDERED_JINJA = re.compile(r"(^|[^$])\{\{|\{%", re.MULTILINE)
 
@@ -134,6 +140,9 @@ def test_github_workflows_pass_actionlint(rendered: Project) -> None:
     [
         ("project_slug", "My Project"),
         ("package_name", "1st_package"),
+        ("package_name", "class"),
+        ("package_name", "logging"),
+        ("package_name", "typer"),
         ("project_description", 'says "hi"'),
         ("project_description", r"reads C:\new files"),
         ("author_name", ""),

@@ -54,6 +54,17 @@ def test_invalid_settings_are_rejected(
         Settings()
 
 
+def test_a_rejected_value_is_not_shown(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The error names the setting but not its value, which could be a secret."""
+    monkeypatch.setenv("{{ package_name | upper }}_LOGGING__FORMAT", "hunter2")
+
+    with pytest.raises(ValidationError) as error:
+        Settings()
+
+    assert "logging.format" in str(error.value)
+    assert "hunter2" not in str(error.value)
+
+
 def test_level_is_accepted_in_any_letter_case(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
