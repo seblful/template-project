@@ -32,6 +32,11 @@ workflow:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS  # avoid a duplicate MR pipeline
       when: never
+    # Every commit on the default branch keeps its result; on other branches a push
+    # cancels the pipeline it replaces.
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      auto_cancel:
+        on_new_commit: none
     - if: $CI_COMMIT_BRANCH
     - if: $CI_COMMIT_TAG
 
@@ -39,10 +44,15 @@ workflow:
 # unpacks the pinned release that web/package.json names. Python's zipfile, through
 # uv, stands in for unzip.
 .bun:
+  variables:
+    # Of bun-linux-x64.zip, because a release's files can be replaced. Change it with
+    # the version in web/package.json; the release's SHASUMS256.txt lists it.
+    BUN_SHA256: "94559b3b528995a49452f9f2404cec74f2efd7d06e0a000a8cd214b02c3666eb"  # bun-v1.4.5
   before_script:
     - BUN_VERSION=$(sed -n 's/.*"packageManager"[^"]*"bun@\([^"]*\)".*/\1/p' web/package.json)
     - curl -fsSLo /tmp/bun.zip
       "https://github.com/oven-sh/bun/releases/download/bun-v${BUN_VERSION}/bun-linux-x64.zip"
+    - echo "$BUN_SHA256  /tmp/bun.zip" | sha256sum --check
     - uv run --no-project python -m zipfile -e /tmp/bun.zip /tmp
     - install -m 755 /tmp/bun-linux-x64/bun /usr/local/bin/bun
 

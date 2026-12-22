@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "routes": "tsr generate",
     "generate": "uv run {{ project_slug }} openapi --output src/api/openapi.json && orval --input src/api/openapi.json --output src/api/client.ts --client fetch",
-    "check": "biome check --write .",
+    "check": "biome check --write --error-on-warnings .",
     "typecheck": "tsr generate && tsc",
     "test": "vitest run"
   },

@@ -20,6 +20,13 @@ repos:
         language: system
         types: [python]
         files: ^tests/
+      - id: ty
+        name: ty type check
+        entry: uv run ty check
+        language: system
+        types: [python]
+        files: ^tests/
+        pass_filenames: false  # what to check is set in pyproject.toml
       - id: mdformat
         name: mdformat
         entry: uv run mdformat

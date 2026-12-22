@@ -131,8 +131,8 @@ python_version:
   type: str
   help: What Python version should the project target? (major.minor)
   default: "3.14"
-  # Floor is 3.11: 3.10 is end-of-life, and generated sources use the stdlib tomllib
-  # and logging.getLevelNamesMapping, both new in 3.11.
+  # Floor is 3.11: 3.10 is end-of-life, and generated sources use
+  # logging.getLevelNamesMapping, new in 3.11.
   validator: >-
     {% if not (python_version | regex_search('^3[.](1[1-9]|[2-9][0-9])$')) %}
     python_version must be 3.11 or newer, major.minor only, e.g. 3.14 (a patch version
@@ -245,6 +245,7 @@ _migrations:
   - {version: v1.1.1, command: *print-note}
   - {version: v1.1.2, command: *print-note}
   - {version: v1.1.3, command: *print-note}
+  - {version: v1.1.4, command: *print-note}
 
 _message_after_copy: |
   {{ project_slug }} is ready.

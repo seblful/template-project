@@ -6,13 +6,30 @@ from typing import Annotated
 
 import typer
 import uvicorn
+from pydantic import ValidationError
 
 from demo_proj import PROJECT_NAME, __version__
 from demo_proj.app import create_app
 from demo_proj.logging import setup_logging
-from demo_proj.settings import Settings
+from demo_proj.settings import LoggingSettings, Settings
 
 app = typer.Typer(help=f"{PROJECT_NAME} CLI", no_args_is_help=True)
+
+
+def configure() -> Settings:
+    """Load settings, set up logging and return the settings.
+
+    A command that needs either calls this first. `openapi` does not, so exporting the
+    schema needs no configured environment.
+    """
+    try:
+        settings = Settings()
+    except ValidationError as error:
+        # The message alone: a traceback would bury the name of the setting to fix.
+        typer.echo(error, err=True)
+        raise typer.Exit(code=1) from error
+    setup_logging(settings.logging)
+    return settings
 
 
 def _version_callback(value: bool) -> None:
@@ -48,7 +65,7 @@ def serve(
     """Serve the API with uvicorn."""
     # Fails fast on bad settings, before uvicorn starts, and sets up logging for the
     # reload supervisor, which never serves itself.
-    setup_logging(Settings().logging)
+    configure()
     uvicorn.run(
         # A factory by import string, which reload requires: the child imports it.
         "demo_proj.app:create_serving_app",
@@ -72,6 +89,8 @@ def openapi(
     ] = None,
 ) -> None:
     """Print the OpenAPI schema, the contract API clients are generated from."""
+    # Until it is set up, structlog writes to stdout: into the schema.
+    setup_logging(LoggingSettings())
     schema = json.dumps(create_app().openapi(), indent=2) + "\n"
     if output is None:
         typer.echo(schema, nl=False)

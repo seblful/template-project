@@ -3,6 +3,7 @@
 from typing import Annotated
 
 import typer
+from pydantic import ValidationError
 
 from {{ package_name }} import PROJECT_NAME, __version__
 from {{ package_name }}.logging import get_logger, setup_logging
@@ -18,7 +19,12 @@ def configure() -> Settings:
     because Click runs the callback before it parses the subcommand: `settings --help`
     would otherwise read and validate configuration just to print help.
     """
-    settings = Settings()
+    try:
+        settings = Settings()
+    except ValidationError as error:
+        # The message alone: a traceback would bury the name of the setting to fix.
+        typer.echo(error, err=True)
+        raise typer.Exit(code=1) from error
     setup_logging(settings.logging)
     return settings
 

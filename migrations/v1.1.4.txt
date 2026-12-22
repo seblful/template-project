@@ -1,0 +1,16 @@
+This update crossed v1.1.4, which keeps secrets out of the logs and tightens checks:
+
+- Logged exceptions no longer show local variables. Until now every logged error,
+  unhandled ones in an API included, wrote the variables of each frame to the log:
+  passwords, tokens and request bodies among them. Check the logs you have kept, and
+  rotate any secret you find there.
+- Fields that a library logs with `extra={...}` are now part of the log record.
+- Bad settings print one error instead of a traceback, and the openapi command keeps
+  log lines out of the schema it prints.
+- In a web app, Biome's warnings now fail the check, so `any` and `!` no longer pass.
+- A new test in an API fails when two routes share a function name.
+- CI cancels a run only for a newer push to the same pull request, never on the
+  default branch.
+- release.yml installs and runs the built package before it publishes.
+- GitLab CI checks the Bun download against BUN_SHA256 in .gitlab-ci.yml. If you use
+  another Bun version than the template, change that checksum to match.

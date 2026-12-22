@@ -13,7 +13,9 @@ dev = [
     "actionlint-py>=1.7.0,<2",
     "ruff>=0.17.6,<0.18",
     "mdformat>=1.0.0,<2",
-    "prek>=0.5.11,<0.6",  # pre-1.0: breaking changes land between patch releases
+    # Both pre-1.0: breaking changes land between patch releases.
+    "prek>=0.5.11,<0.6",
+    "ty>=0.0.115,<0.1",
 ]
 
 [tool.uv]
@@ -26,6 +28,10 @@ testpaths = ["tests"]
 addopts = "-ra --strict-markers --strict-config -m 'not slow' --ignore=tests/snapshots"
 markers = ["slow: generate a project, install its dependencies and run its checks"]
 xfail_strict = true
+
+[tool.ty.src]
+include = ["tests"]
+exclude = ["tests/snapshots"]  # rendered projects, checked in their own environment
 
 [tool.ruff]
 line-length = 88

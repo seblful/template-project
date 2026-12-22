@@ -9,7 +9,6 @@ authors = [
     { name = "Demo Author", email = "demo@example.com" }
 ]
 classifiers = [
-    "Private :: Do Not Upload",  # PyPI rejects any upload that carries this classifier
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.15",
     "Typing :: Typed",

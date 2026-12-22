@@ -32,6 +32,11 @@ workflow:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS  # avoid a duplicate MR pipeline
       when: never
+    # Every commit on the default branch keeps its result; on other branches a push
+    # cancels the pipeline it replaces.
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      auto_cancel:
+        on_new_commit: none
     - if: $CI_COMMIT_BRANCH
     - if: $CI_COMMIT_TAG
 

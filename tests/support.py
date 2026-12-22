@@ -20,13 +20,15 @@ BASE_ANSWERS: dict[str, Any] = {
 }
 
 # Together these cover every value of every answer at least once. cli-none-py311 meets
-# the oldest Python and the stdlib tomllib; cli-github runs the newest, which CI runs
-# on Linux only. An api with a license on purpose: it still gets no release.yml.
+# the oldest Python; cli-github runs the newest, which CI runs on Linux only, and
+# publishes, because a cli's release.yml differs from a library's. An api with a license
+# on purpose: it still gets no release.yml.
 ANSWER_SETS: dict[str, dict[str, Any]] = {
     "cli-github": {
         "project_type": "cli",
         "python_version": "3.15",
         "license": "None",
+        "publish": True,
         "ci": "github",
     },
     "cli-none-py311": {

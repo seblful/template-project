@@ -45,6 +45,12 @@ Every project gets an `AGENTS.md` for coding assistants and defines its checks o
 
 ## Developing the template
 
+Once per clone, install the git hooks, which lint, format and type-check on commit:
+
+```bash
+uv run prek install
+```
+
 Template files are not valid Python until rendered, so the only real check is to generate a project and run its checks. The tests have two tiers, both in [`tests/`](tests/):
 
 ```bash

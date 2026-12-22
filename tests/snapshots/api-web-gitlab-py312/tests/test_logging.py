@@ -3,6 +3,7 @@
 import json
 import logging
 import warnings
+from typing import Literal
 
 import pytest
 
@@ -98,6 +99,38 @@ def test_exceptions_are_serialized_not_dropped(
     record = _json_records(capsys.readouterr().err)[0]
     assert record["exception"]
     assert "ValueError" in json.dumps(record["exception"])
+
+
+@pytest.mark.parametrize("log_format", ["text", "json"])
+def test_tracebacks_leave_out_local_variables(
+    log_format: Literal["text", "json"], capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A logged exception shows no variable's value, which could be a secret."""
+    setup_logging(LoggingSettings(format=log_format))
+    # Joined, because a text traceback quotes the source lines around the error.
+    password = "".join(["hunt", "er2"])
+
+    try:
+        _raise_boom()
+    except ValueError:
+        get_logger("test").exception("it broke")
+
+    output = capsys.readouterr().err
+    assert "ValueError" in output
+    assert password not in output
+
+
+def test_library_extra_fields_are_kept(capsys: pytest.CaptureFixture[str]) -> None:
+    """A library's `extra` fields are logged, save uvicorn's colored duplicate."""
+    setup_logging(LoggingSettings(format="json"))
+
+    extra = {"duration_ms": 412, "color_message": "\x1b[1mslow query\x1b[0m"}
+    logging.getLogger("some.library").warning("slow query", extra=extra)
+
+    record = _json_records(capsys.readouterr().err)[0]
+    assert record["event"] == "slow query"
+    assert record["duration_ms"] == 412
+    assert "color_message" not in record
 
 
 def test_reset_logging_detaches_and_allows_reconfiguration(

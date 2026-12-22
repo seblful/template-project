@@ -5,8 +5,10 @@ Template sources are not valid Python until rendered, so this is the only real t
 them. Run one set with `uv run pytest -m slow -k cli-none-py311`.
 """
 
+import json
 import re
 import subprocess
+import urllib.request
 from collections.abc import Mapping
 from pathlib import Path
 
@@ -137,8 +139,11 @@ def test_import_linter_keeps_services_free_of_http(project: Project) -> None:
     )
 
 
-def test_biome_rejects_cycles_and_imports_across_layers(project: Project) -> None:
-    """The web app's Biome check fails on an import cycle and on ui/ using a feature."""
+def test_biome_rejects_what_the_guidelines_forbid(project: Project) -> None:
+    """The web app's Biome check fails on import cycles, ui/ using a feature and `any`.
+
+    Biome only warns about `any` and `!`, so the check has to fail on warnings.
+    """
     if not project.answers.get("web", False):
         pytest.skip("no web app in this answer set")
     biome = ["bun", "run", "--cwd", "web", "check"]
@@ -166,6 +171,46 @@ def test_biome_rejects_cycles_and_imports_across_layers(project: Project) -> Non
         biome,
         "noRestrictedImports",
     )
+    _fails_with(
+        project,
+        {
+            "web/src/lib/probe.ts": (
+                "export function probe(value: any) {\n  return value.name;\n}\n"
+            ),
+        },
+        biome,
+        "noExplicitAny",
+    )
+    _fails_with(
+        project,
+        {
+            "web/src/lib/probe.ts": (
+                "export function probe(items: string[]) {\n  return items[0]!;\n}\n"
+            ),
+        },
+        biome,
+        "noNonNullAssertion",
+    )
+
+
+def test_gitlab_pins_the_checksum_of_the_bun_it_downloads(project: Project) -> None:
+    """The checksum in GitLab's CI is that of the version web/package.json names.
+
+    The two are separate files, so a bump of one alone would first fail in a user's
+    pipeline: no test here runs GitLab's CI.
+    """
+    if not project.answers.get("web", False) or project.answers["ci"] != "gitlab":
+        pytest.skip("GitLab installs Bun only for a web app")
+    package = json.loads((project.path / "web/package.json").read_text("utf-8"))
+    tag = package["packageManager"].replace("bun@", "bun-v")
+    ci = yaml.safe_load((project.path / ".gitlab-ci.yml").read_text("utf-8"))
+    checksum = ci[".bun"]["variables"]["BUN_SHA256"]
+
+    releases = "https://github.com/oven-sh/bun/releases/download"
+    with urllib.request.urlopen(f"{releases}/{tag}/SHASUMS256.txt", timeout=30) as page:
+        listed = page.read().decode().splitlines()
+
+    assert f"{checksum}  bun-linux-x64.zip" in listed
 
 
 def test_package_name_cannot_be_a_name_python_uses(project: Project) -> None:

@@ -7,11 +7,14 @@ from pathlib import Path
 
 import pytest
 import uvicorn
+from fastapi import FastAPI
 from typer.testing import CliRunner
 
 import demo_proj
 from demo_proj import __version__
+from demo_proj.app import create_app
 from demo_proj.cli import app
+from demo_proj.logging import get_logger
 
 runner = CliRunner()
 
@@ -55,12 +58,13 @@ def test_reload_watches_only_the_package(served: dict[str, object]) -> None:
 def test_serve_validates_settings_before_starting(
     monkeypatch: pytest.MonkeyPatch, served: dict[str, object]
 ) -> None:
-    """Invalid settings fail in `serve` itself, and uvicorn never starts."""
+    """Invalid settings print one error in `serve` itself; uvicorn never starts."""
     monkeypatch.setenv("DEMO_PROJ_LOGGING__FORMAT", "invalid")
 
     result = runner.invoke(app, ["serve"])
 
-    assert result.exit_code != 0
+    assert result.exit_code == 1
+    assert "logging.format" in result.stderr
     assert served == {}
 
 
@@ -82,6 +86,21 @@ def test_openapi_prints_the_schema() -> None:
 
     assert result.exit_code == 0, result.output
     assert "/api/health" in json.loads(result.stdout)["paths"]
+
+
+def test_openapi_keeps_logs_out_of_the_schema(monkeypatch: pytest.MonkeyPatch) -> None:
+    """What the app logs while it is built goes to stderr, not into the JSON."""
+
+    def create_chatty_app() -> FastAPI:
+        get_logger("test").info("building")
+        return create_app()
+
+    monkeypatch.setattr("demo_proj.cli.create_app", create_chatty_app)
+
+    result = runner.invoke(app, ["openapi"])
+
+    assert "/api/health" in json.loads(result.stdout)["paths"]
+    assert "building" in result.stderr
 
 
 def test_version_flag_works_without_a_subcommand() -> None:

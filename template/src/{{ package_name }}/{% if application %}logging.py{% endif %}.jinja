@@ -52,16 +52,45 @@ def _force_utf8_stderr() -> None:
         sys.stderr.reconfigure(encoding="utf-8", errors="backslashreplace")
 
 
+def _drop_color_message(
+    _logger: structlog.typing.WrappedLogger,
+    _method: str,
+    event_dict: structlog.typing.EventDict,
+) -> structlog.typing.EventDict:
+    """Drop uvicorn's second copy of a message, the one with terminal colors."""
+    event_dict.pop("color_message", None)
+    return event_dict
+
+
 def _build_formatter(*, as_json: bool) -> logging.Formatter:
     """Build a formatter that renders structlog and stdlib records the same way."""
+    # show_locals is on by default, and would log every variable of every frame:
+    # passwords, tokens and whole request bodies.
     render = (
-        # JSONRenderer needs tracebacks pre-serialized, or exc_info comes out as `true`.
-        [structlog.processors.dict_tracebacks, structlog.processors.JSONRenderer()]
+        [
+            # JSONRenderer needs tracebacks pre-serialized, or exc_info is just `true`.
+            structlog.processors.ExceptionRenderer(
+                structlog.tracebacks.ExceptionDictTransformer(show_locals=False)
+            ),
+            structlog.processors.JSONRenderer(),
+        ]
         if as_json
-        else [structlog.dev.ConsoleRenderer(colors=sys.stderr.isatty())]
+        else [
+            structlog.dev.ConsoleRenderer(
+                colors=sys.stderr.isatty(),
+                exception_formatter=structlog.dev.RichTracebackFormatter(
+                    show_locals=False
+                ),
+            )
+        ]
     )
     return structlog.stdlib.ProcessorFormatter(
-        foreign_pre_chain=_SHARED_PROCESSORS,
+        foreign_pre_chain=[
+            # A library's `extra={...}` fields, which are dropped otherwise.
+            structlog.stdlib.ExtraAdder(),
+            _drop_color_message,
+            *_SHARED_PROCESSORS,
+        ],
         processors=[
             structlog.stdlib.ProcessorFormatter.remove_processors_meta,
             *render,

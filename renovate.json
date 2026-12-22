@@ -1,7 +1,7 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "description": [
-    "Bumps the exact pins inside template/, which Dependabot cannot read because the files are .jinja: action hashes, hook revisions, the Bun version and the web app's npm ranges. Everything else in this repo stays with Dependabot (.github/dependabot.yml).",
+    "Bumps the exact pins inside template/, which Dependabot cannot read because the files are .jinja: action hashes, hook revisions, the Bun version and its checksum, and the web app's npm ranges. Everything else in this repo stays with Dependabot (.github/dependabot.yml).",
     "A bump changes what the template renders, so on a Renovate branch run `uv run pytest --update-snapshots` and push the refreshed snapshots."
   ],
   "extends": ["config:recommended", ":disableDependencyDashboard"],
@@ -33,6 +33,18 @@
     },
     {
       "customType": "regex",
+      "description": "The checksum of that Bun release, which GitLab's CI downloads itself; the comment beside it names the release",
+      "managerFilePatterns": ["/^template/.+\\.gitlab-ci\\.yml.+$/"],
+      "matchStrings": [
+        "BUN_SHA256: \"(?<currentDigest>[a-f0-9]{64})\"  # (?<currentValue>bun-v[\\d.]+)"
+      ],
+      "depNameTemplate": "bun checksum",
+      "packageNameTemplate": "oven-sh/bun",
+      "datasourceTemplate": "github-release-attachments",
+      "versioningTemplate": "regex:^bun-v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$"
+    },
+    {
+      "customType": "regex",
       "description": "The web app's npm ranges; package.json.jinja is not valid JSON",
       "managerFilePatterns": ["/^template/.+/package\\.json\\.jinja$/"],
       "matchStrings": [
@@ -55,6 +67,11 @@
     {
       "matchDatasources": ["npm"],
       "groupName": "web app dependencies"
+    },
+    {
+      "description": "The version and its checksum are only right together",
+      "matchPackageNames": ["oven-sh/bun"],
+      "groupName": "bun"
     },
     {
       "matchDatasources": ["github-tags"],

@@ -79,3 +79,14 @@ def test_version_and_help_do_not_load_settings(
     result = runner.invoke(app, args)
 
     assert result.exit_code == 0, result.output
+
+
+def test_invalid_settings_print_one_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A bad variable is reported by its setting's name, without a traceback."""
+    monkeypatch.setenv("DEMO_PROJ_LOGGING__FORMAT", "invalid")
+
+    result = runner.invoke(app, ["settings"])
+
+    assert result.exit_code == 1
+    assert "logging.format" in result.stderr
+    assert result.stdout == ""
