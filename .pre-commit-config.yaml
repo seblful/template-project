@@ -72,6 +72,6 @@ repos:
         stages: [manual]
   # Sees the template's workflows as rendered, in tests/snapshots.
   - repo: https://github.com/zizmorcore/zizmor-pre-commit
-    rev: v1.32.0
+    rev: v1.33.1
     hooks:
       - id: zizmor
